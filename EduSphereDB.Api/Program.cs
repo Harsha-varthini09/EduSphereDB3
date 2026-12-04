@@ -1,0 +1,17 @@
+using System.Text;
+using System.Threading.RateLimiting;
+using EduSphereDB.Api;
+using EduSphereDB.Api.Models;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+var b=WebApplication.CreateBuilder(args);
+b.Services.AddDbContext<AppDb>(o=>o.UseSqlServer(b.Configuration.GetConnectionString("DefaultConnection")));
+b.Services.AddScoped<ICourseRepository,CourseRepository>(); b.Services.AddScoped<CourseService>(); b.Services.AddScoped<IPasswordHasher<Account>,PasswordHasher<Account>>(); b.Services.AddSingleton<Recovery>();
+var key=b.Configuration["Jwt:Key"]??throw new InvalidOperationException("Configure Jwt:Key in user secrets");
+b.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o=>o.TokenValidationParameters=new(){ValidateIssuer=true,ValidIssuer="EduSphereDB",ValidateAudience=true,ValidAudience="EduSphereDB",ValidateLifetime=true,ValidateIssuerSigningKey=true,IssuerSigningKey=new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key))});
+b.Services.AddAuthorization(); b.Services.AddControllers(); b.Services.AddEndpointsApiExplorer(); b.Services.AddSwaggerGen(o=>{o.AddSecurityDefinition("Bearer",new(){Type=SecuritySchemeType.Http,Scheme="bearer",BearerFormat="JWT"});o.AddSecurityRequirement(new(){[new OpenApiSecurityScheme{Reference=new(){Type=ReferenceType.SecurityScheme,Id="Bearer"}}]=Array.Empty<string>()});});
+b.Services.AddRateLimiter(o=>{o.RejectionStatusCode=429;o.GlobalLimiter=PartitionedRateLimiter.Create<HttpContext,string>(c=>RateLimitPartition.GetFixedWindowLimiter(c.Connection.RemoteIpAddress?.ToString()??"local",_=>new(){PermitLimit=120,Window=TimeSpan.FromMinutes(1)}));});
+var app=b.Build(); app.UseHttpsRedirection(); app.UseDefaultFiles();app.UseStaticFiles();if(app.Environment.IsDevelopment()){app.UseSwagger();app.UseSwaggerUI();} app.UseRouting();app.UseRateLimiter();app.UseAuthentication();app.UseAuthorization();app.Use(async(c,next)=>{try{await next();}catch(ArgumentException e){c.Response.StatusCode=400;await c.Response.WriteAsJsonAsync(new{message=e.Message});}catch(KeyNotFoundException){c.Response.StatusCode=404;await c.Response.WriteAsJsonAsync(new{message="Not found"});}catch(DbUpdateException){c.Response.StatusCode=409;await c.Response.WriteAsJsonAsync(new{message="Database constraint rejected the change"});}});app.MapControllers();app.Run();

@@ -1,0 +1,10 @@
+.vs/
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/coverage/
+**/TestResults/
+**/wwwroot/
+secrets.json
+*.user

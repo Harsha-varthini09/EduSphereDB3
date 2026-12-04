@@ -8,3 +8,33 @@
 **/wwwroot/
 secrets.json
 *.user
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# .NET build files
+bin/
+obj/
+
+# React dependencies and build files
+node_modules/
+dist/
+
+# Testing and coverage
+TestResults/
+coverage/
+*.trx
+
+# Deployment files
+Publish/
+
+# Sensitive configuration
+secrets.json
+.env
+.env.*
+!.env.example
+
+# Log files
+*.log

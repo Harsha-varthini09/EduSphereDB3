@@ -1,0 +1,6 @@
+# Corrections
+Independent sidebar and workspace scrolling, pinned logout and header, mobile sidebar toggle, reset password comparison using the existing Identity password hash after OTP validation, retry with same valid OTP after password reuse rejection, password field clearing and confirmation, duplicate submission guards, session presence check, course navigation after save. Existing database schema and API routes retained. No database script or scaffold rerun needed for existing EduSphereDB3.
+
+Frontend Jest: 6 passed in this environment. Backend regression tests added but not executed (no .NET SDK). Browser layout, SMTP and SQL integration require local verification. Existing teacher-wide CRUD policy retained; profile is read-only, calendar shows course creation dates, bookmarks/activity are local storage. No claim of exhaustive correctness.
+
+Copy the source folders over existing project, preserving .git and local user secrets. Stop IIS Express, build frontend and copy dist to API wwwroot, build solution, run IIS Express. Test reset with current password and valid OTP, then different password using same OTP; verify old login fails and new login succeeds. Test sidebar and content scroll independently, both themes, CRUD, search, bookmarks, CSV and mobile navigation. Run dotnet test and npm.cmd test.
